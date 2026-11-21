@@ -471,7 +471,29 @@ return {
 	{
 		"dmmulroy/ts-error-translator.nvim",
 		ft = { "typescript", "typescriptreact", "javascript", "javascriptreact" },
-		opts = {},
+		-- the plugin's default list has vtsls but not tsc
+		opts = { servers = { "tsc", "vtsls" } },
+		config = function(_, opts)
+			local translator = require("ts-error-translator")
+			translator.setup(opts)
+			-- tsc pulls its diagnostics (textDocument/diagnostic) and the plugin
+			-- only hooks pushed ones, so translate the pulled items here
+			local pull = vim.lsp.handlers["textDocument/diagnostic"]
+			vim.lsp.handlers["textDocument/diagnostic"] = function(err, result, ctx)
+				local client = vim.lsp.get_client_by_id(ctx.client_id)
+				if result and result.items and client and vim.tbl_contains(opts.servers, client.name) then
+					for _, diag in ipairs(result.items) do
+						local parsed = diag.code
+							and translator.parse_errors(("TS%s: %s"):format(diag.code, diag.message))
+						local improved = parsed and parsed[1] and parsed[1].improvedError
+						if improved then
+							diag.message = improved.body
+						end
+					end
+				end
+				return pull(err, result, ctx)
+			end
+		end,
 	},
 	-- context-aware commentstring for gcc in jsx/tsx (native {/* */} inside JSX)
 	{ "folke/ts-comments.nvim", event = "VeryLazy", opts = {} },
