@@ -56,11 +56,23 @@ keymap(
 
 -- Terminal related
 keymap("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
+-- Sidekick runs an agent CLI: a lone Esc interrupts it and Esc Esc rewinds, so
+-- Esc goes straight through there. <C-q> leaves terminal mode instead.
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "sidekick_terminal",
+	callback = function(ev)
+		keymap("t", "<Esc>", "<Esc>", { buffer = ev.buf, nowait = true, desc = "Send Esc to the CLI" })
+	end,
+})
 keymap("t", "<C-d>", function()
+	-- sidekick and the lazy* TUIs (lazygit, lazydocker, lazysql) use <C-d> themselves
+	if vim.bo.filetype == "sidekick_terminal" then
+		return "<C-d>"
+	end
 	local term = vim.b.snacks_terminal
 	if term and term.cmd then
 		local cmd = type(term.cmd) == "table" and table.concat(term.cmd, " ") or tostring(term.cmd)
-		if cmd:find("lazygit") then
+		if cmd:find("lazy") then
 			return "<C-d>"
 		end
 	end

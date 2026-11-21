@@ -7,12 +7,22 @@ if not vim.env.REX_SESSION or vim.env.TMUX then
 	return
 end
 
+local nav = require("mengo.rex_nav")
+
 for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
-	vim.keymap.set("n", "<C-" .. key .. ">", function()
-		local win = vim.api.nvim_get_current_win()
-		vim.cmd.wincmd(key)
-		if vim.api.nvim_get_current_win() == win then
-			vim.system({ "rex", "do", "-s", vim.env.REX_SESSION, "pane_focus", "direction=" .. dir })
-		end
+	local lhs = "<C-" .. key .. ">"
+	vim.keymap.set("n", lhs, function()
+		nav(key)
 	end, { desc = "Rex/window: navigate " .. dir })
+	-- Split terminals navigate too. A floating terminal (lazygit, lazydocker,
+	-- floaterminal) keeps the key, since its program uses ctrl+j/k itself.
+	vim.keymap.set("t", lhs, function()
+		if vim.api.nvim_win_get_config(0).relative ~= "" then
+			return lhs
+		end
+		vim.schedule(function()
+			nav(key)
+		end)
+		return ""
+	end, { expr = true, desc = "Rex/window: navigate " .. dir })
 end
