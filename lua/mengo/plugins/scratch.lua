@@ -1,6 +1,6 @@
 return {
 	"LintaoAmons/scratch.nvim",
-	event = "VeryLazy",
+	cmd = { "Scratch", "ScratchOpen", "ScratchOpenFzf", "ScratchWithName" },
 	dependencies = {
 		{ "nvim-telescope/telescope.nvim" }, -- optional: if you want to pick scratch file by telescope
 		-- {"stevearc/dressing.nvim"} -- optional: removed, noice + telescope-ui-select covers this

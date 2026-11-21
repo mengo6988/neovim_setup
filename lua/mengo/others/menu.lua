@@ -6,7 +6,7 @@ vim.cmd([[
   anoremenu PopUp.References    <cmd>Telescope lsp_references<CR>
   anoremenu PopUp.Back          <C-t>
   amenu PopUp.-2-               <NOP>
-  anoremenu PopUp.URL           <cmd>lua vim.fn.system({"open", vim.fn.expand("<cfile>")})<CR>
+  anoremenu PopUp.URL           <cmd>lua vim.ui.open(vim.fn.expand("<cfile>"))<CR>
   ]])
 -- [a]ll[un][menu], [a]ll[nore]map[menu]
 
