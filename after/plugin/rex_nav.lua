@@ -3,7 +3,7 @@
 -- with init.lua's pane_focus action, which also crosses into a docked side
 -- float such as the markdown preview. Sorts after herdr_nav.lua, so it wins inside Rex. Does
 -- nothing outside Rex, or under tmux inside Rex, where TmuxNavigate* stays.
-if not vim.env.REX_SESSION or vim.env.TMUX then
+if not vim.env.REX_BLOCK or vim.env.TMUX then
 	return
 end
 

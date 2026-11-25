@@ -2,7 +2,7 @@
 -- Sidekick's own nav_* keys send the key to the CLI at an edge and never call
 -- cli.win.nav there, so the keys are replaced. Elsewhere its defaults stay.
 local rex_keys = {}
-if vim.env.REX_SESSION and not vim.env.TMUX then
+if vim.env.REX_BLOCK and not vim.env.TMUX then
 	for name, key in pairs({ nav_left = "h", nav_down = "j", nav_up = "k", nav_right = "l" }) do
 		rex_keys[name] = {
 			"<c-" .. key .. ">",

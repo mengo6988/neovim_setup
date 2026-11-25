@@ -9,9 +9,10 @@ return function(key)
 	local win = vim.api.nvim_get_current_win()
 	vim.cmd.wincmd(key)
 	if has_rex and vim.api.nvim_get_current_win() == win then
-		-- --autostart=false: a keypress must never start a Rex server
+		-- --autostart=false: a keypress must never start a Rex server. No -s: rex finds
+		-- the session from REX_BLOCK, since Rex Server preview.23 stopped setting REX_SESSION.
 		vim.system(
-			{ "rex", "--autostart=false", "do", "-s", vim.env.REX_SESSION, "pane_focus", "direction=" .. DIRS[key] },
+			{ "rex", "--autostart=false", "do", "pane_focus", "direction=" .. DIRS[key] },
 			{ timeout = 2000 }
 		)
 	end
