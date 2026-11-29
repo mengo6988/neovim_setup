@@ -55,9 +55,10 @@ keymap(
 )
 
 -- Terminal related
-keymap("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
+-- not <Esc><Esc>: a pending two-key map makes every lone Esc (zsh vi mode) wait timeoutlen
+keymap("t", "<C-q>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 -- Sidekick runs an agent CLI: a lone Esc interrupts it and Esc Esc rewinds, so
--- Esc goes straight through there. <C-q> leaves terminal mode instead.
+-- Esc goes straight through there.
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "sidekick_terminal",
 	callback = function(ev)

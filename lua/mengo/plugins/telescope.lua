@@ -187,6 +187,8 @@ return {
 		init = function()
 			-- enable saving the state of plugins in the session
 			vim.opt.sessionoptions:append("globals") -- save global variables that start with an uppercase letter and contain at least one lowercase letter.
+			-- a restored term:// buffer spawns a fresh shell on every bare `nvim`
+			vim.opt.sessionoptions:remove("terminal")
 		end,
 		dependencies = {
 			{ "nvim-lua/plenary.nvim" },

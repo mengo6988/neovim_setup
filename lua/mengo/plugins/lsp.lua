@@ -196,6 +196,26 @@ return {
 				end,
 			})
 
+			-- upstream falls back to a .git root and lists markdown, so every note in a repo got a tailwind server
+			vim.lsp.config("tailwindcss", {
+				filetypes = vim.tbl_filter(function(ft)
+					return ft ~= "markdown" and ft ~= "mdx"
+				end, vim.lsp.config.tailwindcss.filetypes),
+			})
+
+			-- not a Mason package: runs the repo's own oxlint, and only starts under an oxlint config.
+			-- upstream looks only in root_dir/node_modules; workspaces hoist the binary above apps/<app>.
+			vim.lsp.config("oxlint", {
+				cmd = function(dispatchers, config)
+					local root = vim.fs.root(config.root_dir or vim.fn.getcwd(), function(name, path)
+						return name == "node_modules" and vim.fn.executable(path .. "/node_modules/.bin/oxlint") == 1
+					end)
+					local bin = root and root .. "/node_modules/.bin/oxlint" or "oxlint"
+					return vim.lsp.rpc.start({ bin, "--lsp" }, dispatchers)
+				end,
+			})
+			vim.lsp.enable("oxlint")
+
 			vim.lsp.config("typos_lsp", {
 				init_options = { diagnosticSeverity = "Hint" }, -- default is "Info"; Hint keeps it quiet in the gutter
 			})
