@@ -9,6 +9,8 @@ return {
 			bufdelete = { enabled = true },
 			-- minified bundles / huge JSON get a plain `bigfile` filetype before LSP, treesitter etc. attach
 			bigfile = { enabled = true },
+			-- highlight LSP references to the symbol under the cursor; ]r / [r jump between them
+			words = { enabled = true },
 			indent = { enabled = true, animate = { enabled = false } },
 			notifier = { enabled = true },
 			zen = { enabled = true },
@@ -42,6 +44,20 @@ return {
 			},
 		},
 		keys = {
+			{
+				"]r",
+				function()
+					Snacks.words.jump(vim.v.count1)
+				end,
+				desc = "Next reference",
+			},
+			{
+				"[r",
+				function()
+					Snacks.words.jump(-vim.v.count1)
+				end,
+				desc = "Prev reference",
+			},
 			{
 				"<leader>gb",
 				function()

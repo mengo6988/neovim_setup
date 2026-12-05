@@ -324,6 +324,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("<leader>ih", function()
 			vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = event.buf }))
 		end, "Toggle [I]nlay [H]ints")
+
+		-- Code lens is off until asked; tsc sends reference and implementation counts
+		map("<leader>il", function()
+			vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled({ bufnr = event.buf }), { bufnr = event.buf })
+		end, "Toggle code [L]ens (reference counts)")
+		map("<leader>vcl", vim.lsp.codelens.run, "Run [C]ode [L]ens")
 	end,
 })
 
