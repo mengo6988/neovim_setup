@@ -1023,9 +1023,9 @@ return {
 					'MAIL_FROM="dev@localhost"',
 				}),
 			}),
-			s({ trig = "envs3", name = "MinIO env (local)" }, {
+			s({ trig = "envs3", name = "RustFS env (local)" }, {
 				t({
-					"# MinIO — local mode (console http://localhost:9001)",
+					"# RustFS, local mode (console http://localhost:9001/rustfs/console/)",
 					'S3_ENDPOINT="http://localhost:9000"',
 					"S3_REGION=us-east-1",
 					"S3_ACCESS_KEY_ID=minioadmin",
@@ -1034,10 +1034,10 @@ return {
 					"S3_FORCE_PATH_STYLE=true",
 				}),
 			}),
-			s({ trig = "envs3c", name = "MinIO env (container)" }, {
+			s({ trig = "envs3c", name = "RustFS env (container)" }, {
 				t({
-					"# MinIO — container mode (network: mengo)",
-					'S3_ENDPOINT="http://dev-minio:9000"',
+					"# RustFS, container mode (network: mengo)",
+					'S3_ENDPOINT="http://dev-rustfs:9000"',
 					"S3_REGION=us-east-1",
 					"S3_ACCESS_KEY_ID=minioadmin",
 					"S3_SECRET_ACCESS_KEY=minioadmin",
