@@ -205,7 +205,17 @@ return {
 
 			-- not a Mason package: runs the repo's own oxlint, and only starts under an oxlint config.
 			-- upstream looks only in root_dir/node_modules; workspaces hoist the binary above apps/<app>.
+			-- upstream calls on_dir(nil) when no config is found (single-file mode, lspconfig #4509), and
+			-- the cmd below then finds ~/node_modules/.bin/oxlint from any cwd under $HOME.
+			local oxlint_root = vim.lsp.config.oxlint.root_dir
 			vim.lsp.config("oxlint", {
+				root_dir = function(bufnr, on_dir)
+					oxlint_root(bufnr, function(root)
+						if root then
+							on_dir(root)
+						end
+					end)
+				end,
 				cmd = function(dispatchers, config)
 					local root = vim.fs.root(config.root_dir or vim.fn.getcwd(), function(name, path)
 						return name == "node_modules" and vim.fn.executable(path .. "/node_modules/.bin/oxlint") == 1

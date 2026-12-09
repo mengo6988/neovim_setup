@@ -23,6 +23,14 @@ return {
 			-- inc_rename = false,         -- enables an input dialog for inc-rename.nvim
 			lsp_doc_border = true, -- add a border to hover docs and signature help
 		},
+		-- 0.12 sends :! output as msg_show kinds shell_*; noice's default routes drop them (folke/noice.nvim#1239)
+		routes = {
+			{
+				filter = { event = "msg_show", kind = { "shell_cmd", "shell_out", "shell_err", "shell_ret" } },
+				view = "popup",
+				opts = { replace = false, merge = true },
+			},
+		},
 	},
 	dependencies = {
 		-- notifications rendered by snacks.notifier (replaces nvim-notify)

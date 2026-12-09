@@ -373,30 +373,21 @@ end, { desc = "Search & replace in current file (grug-far)" })
 -- Treesitter: incremental selection + function/class motions
 -- (adapted from dmmulroy/dotfiles keymaps.lua; mini.ai already covers
 -- af/if/ac/ic-style textobjects, so only the parts mini.ai doesn't do live here)
-local treesitter_select = function()
-	if not vim.treesitter.get_parser(0, nil, { error = false }) then
-		return nil
-	end
-	local ok, select = pcall(require, "vim.treesitter._select")
-	if ok then
-		return select
-	end
-	return nil
+local has_parser = function()
+	return vim.treesitter.get_parser(0, nil, { error = false }) ~= nil
 end
 
 local treesitter_select_parent = function()
-	local select = treesitter_select()
-	if select then
-		select.select_parent(vim.v.count1)
+	if has_parser() then
+		vim.treesitter.select("parent", vim.v.count1)
 	else
 		vim.lsp.buf.selection_range(vim.v.count1)
 	end
 end
 
 local treesitter_select_child = function()
-	local select = treesitter_select()
-	if select then
-		select.select_child(vim.v.count1)
+	if has_parser() then
+		vim.treesitter.select("child", vim.v.count1)
 	else
 		vim.lsp.buf.selection_range(-vim.v.count1)
 	end
@@ -409,7 +400,7 @@ local treesitter_move = function(method, query, query_group)
 end
 
 keymap("n", "<M-o>", function()
-	if treesitter_select() then
+	if has_parser() then
 		vim.cmd.normal({ "v", bang = true })
 		treesitter_select_parent()
 	else
