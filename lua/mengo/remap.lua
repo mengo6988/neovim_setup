@@ -16,7 +16,16 @@ vim.g.maplocalleader = "\\"
 
 --  Plugin related
 keymap("n", "-", "<cmd>Oil<CR>", { desc = "Open parent directory (Oil)" })
-keymap("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
+keymap("n", "<Esc>", function()
+	vim.cmd.nohlsearch()
+	-- 0.13 multicursors clear on <C-l>, which does pane navigation here; empty on 0.12
+	vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+end, { desc = "Clear search highlight and multicursors" })
+-- 0.13 turns Q into "add multicursor"; keep it replaying the last recorded macro
+keymap("n", "Q", function()
+	local reg = vim.fn.reg_recorded()
+	return "@" .. (reg ~= "" and reg or "@")
+end, { expr = true, desc = "Replay last recorded macro" })
 keymap("n", "<leader>fml", "<cmd>CellularAutomaton make_it_rain<CR>", { desc = "Make it rain" })
 keymap("n", "<leader>bd", function()
 	Snacks.bufdelete()
@@ -449,4 +458,4 @@ keymap(
 -- :put =range(1,20)            generate number lines
 -- :sort u / :sort n            sort unique / numeric (works on visual range)
 -- :InspectTree / :EditQuery    builtin treesitter playground
--- :restart                     restart nvim in place (0.12+)
+-- :restart / ZR               restart in place; 0.13 saves and restores the session (:restart! skips it)

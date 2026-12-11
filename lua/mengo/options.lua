@@ -105,8 +105,13 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 })
 
 -- Pick up files changed outside nvim (autoread only fires on these events).
--- CursorHold: herdr sends nvim no focus events, so agent edits in other panes never trigger FocusGained.
-vim.api.nvim_create_autocmd({ "FocusGained", "CursorHold", "TermClose", "TermLeave" }, {
+-- CursorHold: herdr and Rex send nvim no focus events, so agent edits in other panes never trigger
+-- FocusGained. 0.13 watches open files itself, so CursorHold is only needed before it.
+local checktime_events = { "FocusGained", "TermClose", "TermLeave" }
+if vim.fn.has("nvim-0.13") == 0 then
+	table.insert(checktime_events, "CursorHold")
+end
+vim.api.nvim_create_autocmd(checktime_events, {
 	group = vim.api.nvim_create_augroup("checktime-on-focus", { clear = true }),
 	callback = function()
 		if vim.o.buftype ~= "nofile" then

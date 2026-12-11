@@ -266,7 +266,7 @@ return {
 				"clangd",
 				"tsc", -- TypeScript 7 native LSP; no tsserver plugins (Vue, Next), use vtsls if a project needs one
 				"vtsls", -- only for projects whose tsconfig sets baseUrl (see uses_base_url above)
-				"pyright",
+				"ty", -- Astral's Python type checker LSP (replaced pyright)
 				"solidity_ls_nomicfoundation",
 				"gopls",
 				"typos_lsp",
@@ -294,8 +294,9 @@ return {
 			})
 			require("mason-lspconfig").setup({
 				-- eslint-lsp is installed in mason but eslint runs via nvim-lint (eslint_d);
-				-- exclude it so diagnostics don't double-report
-				automatic_enable = { exclude = { "eslint" } },
+				-- exclude it so diagnostics don't double-report. pyright stays installed in
+				-- mason after the switch to ty, and would otherwise auto-enable beside it.
+				automatic_enable = { exclude = { "eslint", "pyright" } },
 			})
 
 			vim.diagnostic.config({
