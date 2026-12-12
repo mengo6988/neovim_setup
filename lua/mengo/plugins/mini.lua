@@ -27,6 +27,8 @@ return {
 				},
 				search_method = "cover_or_next",
 			})
+			-- surround is only used from Normal mode; the Visual `ys` made every visual `y` wait out timeoutlen
+			vim.keymap.del("x", "ys")
 			local spec_treesitter = require("mini.ai").gen_spec.treesitter
 			require("mini.ai").setup({
 				n_lines = 500,
@@ -56,8 +58,6 @@ return {
 			require("mini.operators").setup({
 				replace = { prefix = "" },
 			})
-			-- gS: toggle args/lists between single line and multiline
-			require("mini.splitjoin").setup({})
 		end,
 	},
 }

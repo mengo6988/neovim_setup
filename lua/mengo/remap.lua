@@ -21,6 +21,13 @@ keymap("n", "<Esc>", function()
 	-- 0.13 multicursors clear on <C-l>, which does pane navigation here; empty on 0.12
 	vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
 end, { desc = "Clear search highlight and multicursors" })
+-- Stands in for vim-visual-multi's <C-n> on 0.13 multicursor: keep a cursor here, jump to the
+-- next match of the word. Then ciw (not a bare c) edits every match; <Esc> clears the cursors.
+keymap("n", "<C-n>", function()
+	local pos = vim.api.nvim_win_get_cursor(0)
+	vim.api.nvim_buf_set_extmark(0, vim.api.nvim_create_namespace("nvim.multicursor"), pos[1] - 1, pos[2], {})
+	vim.cmd("silent! normal! *")
+end, { desc = "Add cursor and go to next match" })
 -- 0.13 turns Q into "add multicursor"; keep it replaying the last recorded macro
 keymap("n", "Q", function()
 	local reg = vim.fn.reg_recorded()
@@ -120,6 +127,18 @@ keymap("n", "]q", "<cmd>cnext<CR>zz", { desc = "Quickfix next" })
 keymap("n", "[q", "<cmd>cprev<CR>zz", { desc = "Quickfix prev" })
 keymap("n", "<leader>qo", "<cmd>copen<CR>", { desc = "[Q]uickfix [O]pen" })
 keymap("n", "<leader>qc", "<cmd>cclose<CR>", { desc = "[Q]uickfix [C]lose" })
+-- Copy an agent's answer, then <leader>qp lists every path:line[:col] in it that exists under cwd.
+-- shortcut: a path with ( ) [ ] or spaces is missed (Next.js route dirs), widen the class if that bites
+keymap("n", "<leader>qp", function()
+	local items = {}
+	for path, lnum, col in vim.fn.getreg("+"):gmatch("([%w%._/~%-]+%.%a+):(%d+):?(%d*)") do
+		if vim.uv.fs_stat(vim.fs.normalize(path)) then
+			table.insert(items, { filename = path, lnum = tonumber(lnum), col = tonumber(col) or 1 })
+		end
+	end
+	vim.fn.setqflist({}, " ", { title = "From clipboard", items = items })
+	vim.cmd(#items > 0 and "copen" or "echo 'no file:line in clipboard'")
+end, { desc = "[Q]uickfix from clipboard [P]aths" })
 
 -- Swap window layout (mnemonic: <C-w>H / <C-w>K)
 keymap("n", "<leader>H", "<C-w>t<C-w>H", { noremap = true, silent = true, desc = "Swap to vertical layout" })
@@ -223,6 +242,13 @@ end, { desc = "[Y]ank line [D]iagnostics to clipboard" })
 
 -- LSP attach for lsp commands
 
+-- A telescope.builtin picker, required at keypress so LspAttach doesn't load telescope
+local function picker(name)
+	return function()
+		require("telescope.builtin")[name]()
+	end
+end
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
 	callback = function(event)
@@ -258,26 +284,26 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		vim.keymap.set(
 			"n",
 			"gr",
-			require("telescope.builtin").lsp_references,
+			picker("lsp_references"),
 			{ buffer = event.buf, nowait = true, desc = "LSP: [G]oto [R]eferences" }
 		)
 
 		-- Jump to the implementation of the word under your cursor.
 		--  Useful when your language has ways of declaring types without an actual implementation.
-		map("gI", require("telescope.builtin").lsp_implementations, "[G]oto [I]mplementation")
+		map("gI", picker("lsp_implementations"), "[G]oto [I]mplementation")
 
 		-- Jump to the type of the word under your cursor.
 		--  Useful when you're not sure what type a variable is and you want to see
 		--  the definition of its *type*, not where it was *defined*.
-		map("<leader>vD", require("telescope.builtin").lsp_type_definitions, "Type [D]efinition")
+		map("<leader>vD", picker("lsp_type_definitions"), "Type [D]efinition")
 
 		-- Fuzzy find all the symbols in your current document.
 		--  Symbols are things like variables, functions, types, etc.
-		map("<leader>vds", require("telescope.builtin").lsp_document_symbols, "[D]ocument [S]ymbols")
+		map("<leader>vds", picker("lsp_document_symbols"), "[D]ocument [S]ymbols")
 
 		-- Fuzzy find all the symbols in your current workspace.
 		--  Similar to document symbols, except searches over your entire project.
-		map("<leader>vws", require("telescope.builtin").lsp_dynamic_workspace_symbols, "[W]orkspace [S]ymbols")
+		map("<leader>vws", picker("lsp_dynamic_workspace_symbols"), "[W]orkspace [S]ymbols")
 		map("<leader>vd", function()
 			vim.diagnostic.open_float()
 		end, "[D]iagnostic Float")
@@ -365,8 +391,8 @@ vim.keymap.set("v", "<leader>yr", function()
 	yank.yank_visual_with_path(yank.get_buffer_cwd_relative(), "relative")
 end, { desc = "[Y]ank selection with [R]elative path" })
 
-vim.keymap.set("n", "<leader>pp", ":Telescope neovim-project discover<CR>", { desc = "Project discover" })
-vim.keymap.set("n", "<leader>pph", ":Telescope neovim-project history<CR>", { desc = "Project history" })
+vim.keymap.set("n", "<leader>pp", "<cmd>NeovimProjectDiscover<CR>", { desc = "Project discover" })
+vim.keymap.set("n", "<leader>pph", "<cmd>NeovimProjectHistory<CR>", { desc = "Project history" })
 
 vim.keymap.set("n", "<leader>sc", "<cmd>Scratch<cr>", { desc = "New scratch buffer" })
 vim.keymap.set("n", "<leader>sco", "<cmd>ScratchOpen<cr>", { desc = "Open scratch buffer picker" })
@@ -382,43 +408,20 @@ end, { desc = "Search & replace in current file (grug-far)" })
 -- Treesitter: incremental selection + function/class motions
 -- (adapted from dmmulroy/dotfiles keymaps.lua; mini.ai already covers
 -- af/if/ac/ic-style textobjects, so only the parts mini.ai doesn't do live here)
-local has_parser = function()
-	return vim.treesitter.get_parser(0, nil, { error = false }) ~= nil
-end
-
-local treesitter_select_parent = function()
-	if has_parser() then
-		vim.treesitter.select("parent", vim.v.count1)
-	else
-		vim.lsp.buf.selection_range(vim.v.count1)
-	end
-end
-
-local treesitter_select_child = function()
-	if has_parser() then
-		vim.treesitter.select("child", vim.v.count1)
-	else
-		vim.lsp.buf.selection_range(-vim.v.count1)
-	end
-end
-
 local treesitter_move = function(method, query, query_group)
 	return function()
 		require("nvim-treesitter-textobjects.move")[method](query, query_group or "textobjects")
 	end
 end
 
-keymap("n", "<M-o>", function()
-	if has_parser() then
-		vim.cmd.normal({ "v", bang = true })
-		treesitter_select_parent()
-	else
-		vim.lsp.buf.selection_range(1)
-	end
-end, { desc = "Treesitter: Start incremental selection" })
-
-keymap("x", "<M-o>", treesitter_select_parent, { desc = "Treesitter: Expand selection" })
-keymap("x", "<M-i>", treesitter_select_child, { desc = "Treesitter: Shrink selection" })
+-- 0.12+ ships this selection as visual an/in (treesitter, LSP selection_range fallback).
+-- mini.ai takes an/in for "around/inside next" once it loads, so copy the built-in callbacks now.
+local builtin_select = function(lhs)
+	return vim.fn.maparg(lhs, "x", false, true).callback
+end
+keymap("x", "<M-o>", builtin_select("an"), { desc = "Expand selection (parent node)" })
+keymap("x", "<M-i>", builtin_select("in"), { desc = "Shrink selection (child node)" })
+keymap("n", "<M-o>", "v<M-o>", { remap = true, desc = "Start incremental selection" })
 
 keymap({ "n", "x", "o" }, "]m", treesitter_move("goto_next_start", "@function.outer"), { desc = "Next function start" })
 keymap({ "n", "x", "o" }, "]]", treesitter_move("goto_next_start", "@class.outer"), { desc = "Next class start" })

@@ -8,8 +8,8 @@ end
 return {
 	{
 		"nvim-telescope/telescope.nvim",
-		-- Still loaded at startup while neovim-project (lazy = false) depends on it;
-		-- these triggers make it lazy once that dependency goes.
+		-- Lazy: loads on :Telescope, these keys, the LSP picker maps in remap.lua,
+		-- or the first vim.ui.select (ui-select spec below).
 		cmd = "Telescope",
 		keys = {
 			{ "<leader>ph", pick("help_tags"), desc = "[S]earch [H]elp" },
@@ -173,6 +173,13 @@ return {
 		dependencies = {
 			"nvim-telescope/telescope.nvim",
 		},
+		init = function()
+			-- telescope is lazy: the first vim.ui.select loads it, and load_extension("ui-select") replaces this stub
+			vim.ui.select = function(...)
+				require("lazy").load({ plugins = { "telescope.nvim" } })
+				return vim.ui.select(...)
+			end
+		end,
 	},
 	{
 		"coffebar/neovim-project",
@@ -185,6 +192,8 @@ return {
 				"~/.config/*",
 				"~/Documents/obsidian/*",
 			},
+			-- snacks is eager anyway, so the project picker no longer pulls telescope in at startup
+			picker = { type = "snacks" },
 		},
 		init = function()
 			-- enable saving the state of plugins in the session
@@ -194,7 +203,6 @@ return {
 		end,
 		dependencies = {
 			{ "nvim-lua/plenary.nvim" },
-			{ "nvim-telescope/telescope.nvim" },
 			{ "Shatur/neovim-session-manager" },
 		},
 		-- session restore must run before buffers load
