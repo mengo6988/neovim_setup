@@ -30,7 +30,7 @@ return {
 						{ icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
 						{ icon = " ", key = "g", desc = "Grep Text", action = ":Telescope live_grep" },
 						{ icon = " ", key = "r", desc = "Recent Files", action = ":Telescope oldfiles" },
-						{ icon = " ", key = "p", desc = "Projects", action = ":Telescope neovim-project discover" },
+						{ icon = " ", key = "p", desc = "Projects", action = ":NeovimProjectDiscover" },
 						{ icon = " ", key = "c", desc = "Config", action = ":edit ~/.config/nvim/init.lua" },
 						{ icon = "󰒲 ", key = "L", desc = "Lazy", action = ":Lazy" },
 						{ icon = " ", key = "q", desc = "Quit", action = ":qa" },
@@ -174,6 +174,14 @@ return {
 				end, "[G]it [H]unk [R]eset selection")
 				map("n", "<leader>ghp", gs.preview_hunk, "[G]it [H]unk [P]review")
 				map("n", "<leader>ghB", gs.toggle_current_line_blame, "[G]it inline [B]lame toggle")
+				-- Reviewing an agent's edits: ]q through every hunk, stage what stays, reset what goes
+				map("n", "<leader>ghq", function()
+					gs.setqflist("all")
+				end, "[G]it [H]unks of every changed file to [Q]uickfix")
+				map("n", "<leader>ghw", function()
+					gs.toggle_linehl()
+					gs.toggle_word_diff()
+				end, "[G]it [H]unk inline [W]ord diff toggle")
 			end,
 		},
 	},
@@ -368,10 +376,6 @@ return {
 		},
 	},
 	{
-		"mg979/vim-visual-multi",
-		event = "VeryLazy",
-	},
-	{
 		"folke/flash.nvim",
 		event = "VeryLazy",
 		---@type Flash.Config
@@ -473,8 +477,8 @@ return {
 	{
 		"brianhuster/live-preview.nvim",
 		cmd = "LivePreview",
-		-- no telescope dependency: it is eager anyway via neovim-project, and listing it
-		-- here would drag telescope in as a hard dep of a command-only plugin
+		-- no telescope dependency: listing it here would drag telescope in as a hard dep
+		-- of a command-only plugin
 		opts = {
 			port = 5500, -- Port to run the live preview server on.
 			browser = "default", -- Terminal command to open the browser for live-previewing (eg. 'firefox', 'flatpak run com.vivaldi.Vivaldi'). By default, it will use the default browser.
