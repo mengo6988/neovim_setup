@@ -179,7 +179,9 @@ return {
 		opts = {
 			projects = { -- define project roots
 				"~/Downloads/projects/*",
-				"~/Downloads/projects/elvtd/*",
+				"~/Downloads/projects/*/*", -- repos one level down, e.g. hackathon/HexVault
+				"~/Downloads/projects/elvtd/*/*", -- client repos, e.g. polylend/foresight
+				"~/dotfyles",
 				"~/.config/*",
 				"~/Documents/obsidian/*",
 			},

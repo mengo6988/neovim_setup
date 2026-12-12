@@ -17,10 +17,10 @@ vim.keymap.set("n", "<leader>cc", function()
 end, { buffer = true, desc = "Toggle markdown checkbox" })
 
 vim.keymap.set("x", "<leader>cc", function()
-	local start = vim.fn.line("'<")
-	local finish = vim.fn.line("'>")
+	-- '< and '> hold the previous selection until Visual mode ends, so read the live one
+	local a, b = vim.fn.line("v"), vim.fn.line(".")
 
-	for i = start, finish do
+	for i = math.min(a, b), math.max(a, b) do
 		local line = vim.fn.getline(i)
 
 		if line:match("%[ %]") then
@@ -31,6 +31,7 @@ vim.keymap.set("x", "<leader>cc", function()
 
 		vim.fn.setline(i, line)
 	end
+	vim.cmd("normal! \27")
 end, { buffer = true, desc = "Toggle markdown checkboxes (visual)" })
 
 vim.keymap.set("n", "<leader>oc", "o- [ ] ", { buffer = true, desc = "Insert checkbox in new row" })

@@ -39,7 +39,8 @@ return {
 						a = { "@conditional.outer", "@loop.outer" },
 						i = { "@conditional.inner", "@loop.inner" },
 					}),
-					l = spec_treesitter({
+					-- o, not l: mini.ai owns al/il as "around/inside last"
+					o = spec_treesitter({
 						a = { "@block.outer", "@conditional.outer", "@loop.outer" },
 						i = { "@block.inner", "@conditional.inner", "@loop.inner" },
 					}),
