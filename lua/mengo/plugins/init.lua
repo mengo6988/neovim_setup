@@ -255,7 +255,8 @@ return {
 					if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
 						return
 					end
-					return { timeout_ms = 500, lsp_format = "fallback" }
+					-- 500 ms cut off prettier on large files under load, saving them unformatted
+					return { timeout_ms = 2000, lsp_format = "fallback" }
 				end,
 			})
 
