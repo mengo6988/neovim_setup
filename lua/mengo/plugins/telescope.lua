@@ -37,7 +37,7 @@ return {
 				pick("grep_string", function()
 					return { search = table.concat(vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos(".")), "\n") }
 				end),
-				mode = "v",
+				mode = "x",
 				desc = "Grep selection",
 			},
 			-- deferred: indexing extensions.flutter at setup time force-loads
