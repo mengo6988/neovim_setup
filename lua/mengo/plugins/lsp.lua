@@ -259,16 +259,29 @@ return {
 				end
 				return false
 			end
-			for name, want in pairs({ tsc = false, vtsls = true }) do
-				local default_root_dir = vim.lsp.config[name].root_dir
-				vim.lsp.config(name, {
-					root_dir = function(bufnr, on_dir)
-						if uses_base_url(bufnr) == want then
-							default_root_dir(bufnr, on_dir)
-						end
-					end,
-				})
-			end
+			local vtsls_root_dir = vim.lsp.config.vtsls.root_dir
+			vim.lsp.config("vtsls", {
+				root_dir = function(bufnr, on_dir)
+					if uses_base_url(bufnr) then
+						vtsls_root_dir(bufnr, on_dir)
+					end
+				end,
+			})
+			-- upstream's tsc root_dir runs `tsc --version` on node_modules/.bin/tsc, then on PATH, and waits
+			-- for both: ~115 ms before the first TS/JS buffer of every nvim. Local TS in these repos is 5.x,
+			-- so the probe always lands on Mason's TS 7 tsc anyway.
+			-- shortcut: a repo that pins its own TS 7 still gets Mason's tsc; restore upstream's probe if one does.
+			vim.lsp.config("tsc", {
+				cmd = { vim.fn.stdpath("data") .. "/mason/bin/tsc", "--lsp", "--stdio" },
+				root_dir = function(bufnr, on_dir)
+					-- baseUrl projects get vtsls; Deno dirs get neither
+					if uses_base_url(bufnr) or vim.fs.root(bufnr, { "deno.json", "deno.jsonc", "deno.lock" }) then
+						return
+					end
+					local locks = { "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock" }
+					on_dir(vim.fs.root(bufnr, { locks, { ".git" } }) or vim.fn.getcwd())
+				end,
+			})
 
 			-- Single source of truth for what Mason installs: add an LSP server here
 			-- (and, if it needs settings, a vim.lsp.config() call above) and it's

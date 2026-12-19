@@ -194,9 +194,10 @@ keymap("n", "<M-k>", ":m .-2<CR>==", { silent = true, desc = "Move line up" })
 
 -- Visual --
 -- Stay in indent mode
-keymap("v", "<", "<gv^", { silent = true, desc = "Outdent (keep selection)" })
-keymap("v", ">", ">gv^", { silent = true, desc = "Indent (keep selection)" })
-keymap("v", "<leader>y", '"+y', { silent = true, desc = "Yank to system clipboard" })
+-- "x", not "v": a "v" map also fires in Select mode and eats text typed over a snippet placeholder
+keymap("x", "<", "<gv^", { silent = true, desc = "Outdent (keep selection)" })
+keymap("x", ">", ">gv^", { silent = true, desc = "Indent (keep selection)" })
+keymap("x", "<leader>y", '"+y', { silent = true, desc = "Yank to system clipboard" })
 
 -- Move text up and down
 keymap("v", "<M-k>", ":m '<-2<CR>gv=gv", { silent = true, desc = "Move selection up" })
@@ -383,11 +384,11 @@ vim.keymap.set("n", "<leader>yr", function()
 end, { expr = true, desc = "[Y]ank with [R]elative path + motion" })
 
 -- Visual mode: <leader>ya, <leader>yr
-vim.keymap.set("v", "<leader>ya", function()
+vim.keymap.set("x", "<leader>ya", function()
 	yank.yank_visual_with_path(yank.get_buffer_absolute(), "absolute")
 end, { desc = "[Y]ank selection with [A]bsolute path" })
 
-vim.keymap.set("v", "<leader>yr", function()
+vim.keymap.set("x", "<leader>yr", function()
 	yank.yank_visual_with_path(yank.get_buffer_cwd_relative(), "relative")
 end, { desc = "[Y]ank selection with [R]elative path" })
 

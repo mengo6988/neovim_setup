@@ -166,10 +166,10 @@ return {
 				-- Actions
 				map("n", "<leader>ghs", gs.stage_hunk, "[G]it [H]unk [S]tage (again to unstage)")
 				map("n", "<leader>ghr", gs.reset_hunk, "[G]it [H]unk [R]eset")
-				map("v", "<leader>ghs", function()
+				map("x", "<leader>ghs", function()
 					gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
 				end, "[G]it [H]unk [S]tage selection")
-				map("v", "<leader>ghr", function()
+				map("x", "<leader>ghr", function()
 					gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
 				end, "[G]it [H]unk [R]eset selection")
 				map("n", "<leader>ghp", gs.preview_hunk, "[G]it [H]unk [P]review")
