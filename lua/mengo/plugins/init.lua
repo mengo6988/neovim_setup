@@ -202,10 +202,11 @@ return {
 							return { "isort", "black" }
 						end
 					end,
-					javascript = { "prettier" },
-					typescript = { "prettier" },
-					typescriptreact = { "prettier" },
-					javascriptreact = { "prettier" },
+					-- oxfmt only runs under its own config (see formatters.oxfmt), else prettier gets its turn
+					javascript = { "oxfmt", "prettier", stop_after_first = true },
+					typescript = { "oxfmt", "prettier", stop_after_first = true },
+					typescriptreact = { "oxfmt", "prettier", stop_after_first = true },
+					javascriptreact = { "oxfmt", "prettier", stop_after_first = true },
 					rust = { "rustfmt" },
 					cpp = { "clang-format" },
 					c = { "clang-format" },
@@ -214,6 +215,16 @@ return {
 					markdown = { "prettier" },
 				},
 				formatters = {
+					-- conform's default oxfmt roots include vite.config.*, which prettier repos have too
+					oxfmt = {
+						cwd = require("conform.util").root_file({
+							".oxfmtrc.json",
+							".oxfmtrc.jsonc",
+							"oxfmt.config.ts",
+							"oxfmt.config.mts",
+						}),
+						require_cwd = true,
+					},
 					-- Only format with prettier if the project opted into it; otherwise
 					-- fall through to lsp_format (see format_on_save below) instead of
 					-- imposing prettier's defaults on repos that never asked for it.
