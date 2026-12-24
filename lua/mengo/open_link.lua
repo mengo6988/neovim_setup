@@ -8,7 +8,7 @@ function M.open_link()
 	local col = vim.fn.col(".")
 
 	local md_link_pattern = "%[.-%]%((.-)%)"
-	local url_pattern = "https?://[%w%-_%.%?%.:/%+=&]+"
+	local url_pattern = "https?://[%w%-_%.%?:/%+=&#@%%~,]*[%w/=&#~_%-]"
 
 	local start_pos = 1
 	while true do
