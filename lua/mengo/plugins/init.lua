@@ -502,7 +502,11 @@ return {
 	-- opts = {} required: without it lazy never calls setup() and the plugin does nothing
 	{
 		"dmmulroy/ts-error-translator.nvim",
-		ft = { "typescript", "typescriptreact", "javascript", "javascriptreact" },
+		-- BufReadPre, not ft: see colorizer.lua
+		event = {
+			"BufReadPre *.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+			"BufNewFile *.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+		},
 		-- the plugin's default list has vtsls but not tsc
 		opts = { servers = { "tsc", "vtsls" } },
 		config = function(_, opts)
@@ -585,7 +589,11 @@ return {
 	},
 	{
 		"windwp/nvim-ts-autotag",
-		ft = { "html", "javascriptreact", "typescriptreact", "vue", "svelte", "xml" },
+		-- BufReadPre, not ft: see colorizer.lua
+		event = {
+			"BufReadPre *.{html,htm,jsx,tsx,vue,svelte,xml}",
+			"BufNewFile *.{html,htm,jsx,tsx,vue,svelte,xml}",
+		},
 		config = function()
 			require("nvim-ts-autotag").setup({
 				opts = {
