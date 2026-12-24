@@ -1,7 +1,8 @@
 return {
 	{
 		"MeanderingProgrammer/render-markdown.nvim",
-		ft = { "markdown" },
+		-- BufReadPre, not ft: see colorizer.lua. All four markdown plugins must move, or the replay stays
+		event = { "BufReadPre *.{md,markdown}", "BufNewFile *.{md,markdown}" },
 		-- Defaults paint full-width bars on every heading and code block (darker
 		-- still with Catppuccin's transparent background) and flip the cursor line
 		-- to raw text while reading. These keep them to the text's width, render
@@ -36,7 +37,7 @@ return {
 	{
 		"3rd/image.nvim",
 		build = false, -- so that it doesn't build the rock https://github.com/3rd/image.nvim/issues/91#issuecomment-2453430239
-		ft = { "markdown", "vimwiki", "norg", "typst" },
+		event = { "BufReadPre *.{md,markdown}", "BufNewFile *.{md,markdown}" },
 		opts = {},
 		config = function()
 			require("image").setup({
@@ -81,8 +82,8 @@ return {
 	},
 	{
 		"3rd/diagram.nvim",
-		-- ft trigger matters: eager load here drags image.nvim in at startup
-		ft = { "markdown", "norg", "typst" },
+		-- lazy trigger matters: eager load here drags image.nvim in at startup
+		event = { "BufReadPre *.{md,markdown}", "BufNewFile *.{md,markdown}" },
 		dependencies = {
 			"3rd/image.nvim",
 		},

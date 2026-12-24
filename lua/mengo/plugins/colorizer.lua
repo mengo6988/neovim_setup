@@ -1,6 +1,10 @@
 return {
 	"catgoose/nvim-colorizer.lua",
-	ft = { "css", "scss", "html", "javascript", "javascriptreact", "typescript", "typescriptreact" },
+	-- BufReadPre, not ft: an ft plugin makes lazy replay every FileType autocmd, so treesitter started twice
+	event = {
+		"BufReadPre *.{css,scss,html,htm,js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+		"BufNewFile *.{css,scss,html,htm,js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+	},
 	config = function()
 		require("colorizer").setup({
 			filetypes = {
