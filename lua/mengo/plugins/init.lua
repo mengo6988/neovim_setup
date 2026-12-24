@@ -211,6 +211,8 @@ return {
 					cpp = { "clang-format" },
 					c = { "clang-format" },
 					java = { "clang-format" },
+					css = { "prettier" },
+					scss = { "prettier" },
 					json = { "prettier" },
 					markdown = { "prettier" },
 				},
