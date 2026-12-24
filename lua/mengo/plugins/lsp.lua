@@ -196,26 +196,11 @@ return {
 				end,
 			})
 
-			-- upstream falls back to a .git root and lists markdown, so every note in a repo got a tailwind server
-			local tailwind_root = vim.lsp.config.tailwindcss.root_dir
+			-- upstream lists markdown, so notes in a tailwind repo got a server
 			vim.lsp.config("tailwindcss", {
 				filetypes = vim.tbl_filter(function(ft)
 					return ft ~= "markdown" and ft ~= "mdx"
 				end, vim.lsp.config.tailwindcss.filetypes),
-				-- the .git fallback gave backends and this repo a ~290 MB server; start only where tailwind is used
-				root_dir = function(bufnr, on_dir)
-					tailwind_root(bufnr, function(root)
-						if not root then
-							return
-						end
-						local pkg = root .. "/package.json"
-						local uses = vim.fn.filereadable(pkg) == 1
-							and table.concat(vim.fn.readfile(pkg), "\n"):find('"tailwindcss"', 1, true)
-						if uses or #vim.fn.glob(root .. "/{tailwind,postcss}.config.*", false, true) > 0 then
-							on_dir(root)
-						end
-					end)
-				end,
 			})
 
 			-- not a Mason package: runs the repo's own oxlint, and only starts under an oxlint config.
